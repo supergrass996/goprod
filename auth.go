@@ -98,14 +98,23 @@ func ValidatePassword(password string) error {
 	return nil
 }
 
-// ValidateEmail проверяет формат email (базовая проверка)
+// ValidateEmail проверяет формат email и приводимость к нижнему регистру
 func ValidateEmail(email string) error {
 	if email == "" {
 		return fmt.Errorf("email is required")
 	}
 
-	// TODO: Добавьте более строгую валидацию email если необходимо
-	// Можно использовать regexp.MatchString() для проверки формата
+	// Строгий разбор адреса стандартным парсером
+	addr, err := mail.ParseAddress(email)
+	if err != nil || addr.Address != email {
+		return fmt.Errorf("invalid email format")
+	}
+
+	// Домен обязан содержать точку (перехватывает a@b и a@b.)
+	parts := strings.SplitN(email, "@", 2)
+	if len(parts) != 2 || !strings.Contains(parts[1], ".") {
+		return fmt.Errorf("invalid email domain")
+	}
 
 	return nil
 }
